@@ -49,6 +49,19 @@ class Card:
         elif is_wild:
             self.points = 50
 
+        # Only use when stacking
+        self.stack_value = 0
+        if value == Value.DRAW2:
+            self.stack_value = 2
+        elif value == Value.DRAW4 or value == Value.REVERSEDRAW4:
+            self.stack_value = 4
+        elif value == Value.DRAW6:
+            self.stack_value = 10
+        elif value == Value.REVERSEDRAW8:
+            self.stack_value = 8
+        elif value == Value.DRAW10:
+            self.stack_value = 10
+
     def __str__(self):
         s = ""
         if self.is_wild:
@@ -58,5 +71,4 @@ class Card:
 
         s += f"{self.value.name} "
         return s
-
 
