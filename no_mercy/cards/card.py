@@ -1,5 +1,8 @@
 from enum import Enum, auto
 
+from no_mercy.cards.effect import Effect
+
+
 class Color(Enum):
     RED = auto()
     YELLOW = auto()
@@ -38,10 +41,12 @@ class Value(Enum):
     SUDDENDEATH = auto()
 
 class Card:
-    def __init__(self, color: Color, value: Value, is_wild = False):
+    def __init__(self, color: Color, value: Value, effect: Effect, is_wild = False):
         self.color = color
         self.value = value
         self.is_wild = is_wild
+
+        self.effect = effect
 
         self.points = 20
         if value.value < 11:
@@ -61,6 +66,9 @@ class Card:
             self.stack_value = 8
         elif value == Value.DRAW10:
             self.stack_value = 10
+
+    def play(self, game, player):
+        pass
 
     def __str__(self):
         s = ""
