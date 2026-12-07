@@ -1,7 +1,8 @@
 import random
 from collections import deque
 
-from no_mercy.cards.card import Card, Color, Value
+from no_mercy.cards.card import Card, Color
+from no_mercy.cards import *
 
 def standard_deck(deck):
     deck.clear()
@@ -9,22 +10,22 @@ def standard_deck(deck):
     for color in Color:
         for i in range(2):
             for value in range(10):
-                deck.append(Card(color, Value(value)))
-            deck.append(Card(color, Value.SKIPALL))
-            deck.append(Card(color, Value.DRAW4))
+                deck.append(NumberCard(color, value))
+            deck.append(SkipAllCard(color))
+            deck.append(Draw4Card(color))
 
         for i in range(3):
-            deck.append(Card(color, Value.REVERSE))
-            deck.append(Card(color, Value.SKIP))
-            deck.append(Card(color, Value.DISCARDALL))
-            deck.append(Card(color, Value.DRAW2))
+            deck.append(ReversedCard(color))
+            deck.append(SkipCard(color))
+            deck.append(DiscardAllCard(color))
+            deck.append(Draw2Card(color))
 
         # Wild cards
         for i in range(2):
-            deck.append(Card(color, Value.REVERSEDRAW4, True))
-            deck.append(Card(color, Value.COLORROULETTE, True))
-        deck.append(Card(color, Value.DRAW6, True))
-        deck.append(Card(color, Value.DRAW10, True))
+            deck.append(WildReverseDraw4Card())
+            deck.append(WildColorRouletteCard())
+        deck.append(WildDraw6Card())
+        deck.append(WildDraw10Card())
 
 def expanded_deck(deck):
     deck.clear()
@@ -32,28 +33,28 @@ def expanded_deck(deck):
     for color in Color:
         for i in range(2):
             for value in range(11):
-                deck.append(Card(color, Value(value)))
-            deck.append(Card(color, Value.SKIPALL))
-            deck.append(Card(color, Value.DRAW4))
+                deck.append(NumberCard(color, value))
+            deck.append(SkipAllCard(color))
+            deck.append(Draw4Card(color))
 
         for i in range(3):
-            deck.append(Card(color, Value.REVERSE))
-            deck.append(Card(color, Value.SKIP))
-            deck.append(Card(color, Value.DISCARDALL))
-            deck.append(Card(color, Value.DRAW2))
+            deck.append(ReversedCard(color))
+            deck.append(SkipCard(color))
+            deck.append(DiscardAllCard(color))
+            deck.append(Draw2Card(color))
 
         # Wild cards
         for i in range(2):
-            deck.append(Card(color, Value.REVERSEDRAW4, True))
-            deck.append(Card(color, Value.COLORROULETTE, True))
-            deck.append(Card(color, Value.DISCARDALL, True))
-        deck.append(Card(color, Value.DRAW6, True))
-        deck.append(Card(color, Value.REVERSEDRAW8, True))
-        deck.append(Card(color, Value.DRAW10, True))
+            deck.append(WildReverseDraw4Card())
+            deck.append(WildColorRouletteCard())
+            deck.append(WildDiscardAllCard())
+        deck.append(WildDraw6Card())
+        deck.append(WildReverseDraw8Card())
+        deck.append(WildDraw10Card())
 
     for i in range(2):
-        deck.append(Card(color, Value.FINALATTACK, True))
-        deck.append(Card(color, Value.SUDDENDEATH, True))
+        deck.append(WildFinalAttackCard())
+        deck.append(WildSuddenDeathCard())
 
 class CardDeck:
     def __init__(self, deck_type=expanded_deck):

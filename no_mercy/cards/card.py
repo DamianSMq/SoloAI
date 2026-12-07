@@ -1,3 +1,4 @@
+from abc import ABC
 from enum import Enum, auto
 
 from no_mercy.cards.effect import Effect
@@ -40,35 +41,20 @@ class Value(Enum):
     FINALATTACK = auto()
     SUDDENDEATH = auto()
 
-class Card:
-    def __init__(self, color: Color, value: Value, effect: Effect, is_wild = False):
+class Card(ABC):
+    def __init__(self, color: Color, value: Value, effect: Effect, is_wild=False, stack_value=0, points=0):
         self.color = color
         self.value = value
         self.is_wild = is_wild
 
         self.effect = effect
-
-        self.points = 20
-        if value.value < 11:
-            self.points = value.value
-        elif is_wild:
-            self.points = 50
+        self.points = points
 
         # Only use when stacking
-        self.stack_value = 0
-        if value == Value.DRAW2:
-            self.stack_value = 2
-        elif value == Value.DRAW4 or value == Value.REVERSEDRAW4:
-            self.stack_value = 4
-        elif value == Value.DRAW6:
-            self.stack_value = 10
-        elif value == Value.REVERSEDRAW8:
-            self.stack_value = 8
-        elif value == Value.DRAW10:
-            self.stack_value = 10
+        self.stack_value = stack_value
 
     def play(self, game, player):
-        pass
+        self.effect(game, player)
 
     def __str__(self):
         s = ""
