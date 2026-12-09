@@ -1,11 +1,6 @@
 # Normal number cards
 from no_mercy.cards.effects import Effect
 
-
-class NoEffect(Effect):
-    def __call__(self, game, player):
-        pass
-
 # 0s card
 class PassEffect(Effect):
     def __call__(self, game, player):
