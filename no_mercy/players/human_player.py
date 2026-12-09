@@ -7,3 +7,6 @@ class HumanPlayer(Player):
         
     def strategy(self, game):
         pass
+    
+    def choose_swap_player(self, players: list[Player]) -> Player:
+        pass

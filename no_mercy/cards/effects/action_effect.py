@@ -14,8 +14,7 @@ class SkipEffect(Effect):
 
 class SkipAllEffect(Effect):
     def __call__(self, game, player):
-        for i in range(game.n_active_players - 1):
-            game.skip_turn()
+        game.skip_all_turns()
 
 class DiscardAllEffect(Effect):
     def __call__(self, game, player):

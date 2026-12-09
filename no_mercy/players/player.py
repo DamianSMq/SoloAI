@@ -1,4 +1,8 @@
 from abc import ABC, abstractmethod
+from typing import Any
+
+from no_mercy.cards.card import Card
+
 
 class Player(ABC):
     def __init__(self, name: str):
@@ -9,8 +13,28 @@ class Player(ABC):
     def n_cards(self) -> int:
         return len(self.hand)
     
+    def draw(self, card: Card):
+        self.hand.append(card)
+        
+    def draw_n(self, cards: list[Card]):
+        self.hand.extend(cards)
+        
+    def play(self, card: Card) -> Card:
+        self.hand.remove(card)
+        return card
+        
+    def discard(self, cards: list[Card]) -> list[Card]:
+        for card in cards:
+            self.hand.remove(card)
+        return cards
+    
+    # Returns, 0
     @abstractmethod
-    def strategy(self, game):
+    def strategy(self, game) -> Card | None:
+        pass
+    
+    @abstractmethod
+    def choose_swap_player(self, players: list[Player]) -> Player:
         pass
         
     
