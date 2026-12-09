@@ -10,7 +10,7 @@ class Player(ABC):
         return len(self.hand)
     
     @abstractmethod
-    def strategy(self, game) -> int:
+    def strategy(self, game):
         pass
         
     
