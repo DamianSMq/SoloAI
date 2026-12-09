@@ -1,5 +1,5 @@
 from no_mercy.cards.card import Card, Color, Value
-from no_mercy.cards.effect import NoEffect, PassEffect, SwapEffect, AgainEffect
+from no_mercy.cards.effects import NoEffect, PassEffect, SwapEffect, AgainEffect
 
 
 class NumberCard(Card):

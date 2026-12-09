@@ -1,5 +1,5 @@
 from no_mercy.cards.card import Card, Color, Value
-from no_mercy.cards.effect import WildEffect, WildDrawEffect, WildReverseDrawEffect, WildDiscardAllEffect, WildFinalAttackEffect, WildColorRouletteEffect, WildSuddenDeathEffect
+from no_mercy.cards.effects import WildEffect, WildDrawEffect, WildReverseDrawEffect, WildDiscardAllEffect, WildFinalAttackEffect, WildColorRouletteEffect, WildSuddenDeathEffect
 
 
 class WildCard(Card):

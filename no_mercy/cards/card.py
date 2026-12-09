@@ -1,7 +1,7 @@
 from abc import ABC
 from enum import Enum, auto
 
-from no_mercy.cards.effect import Effect
+from no_mercy.cards.effects.effect import Effect
 
 
 class Color(Enum):

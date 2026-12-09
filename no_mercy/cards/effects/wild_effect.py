@@ -1,0 +1,36 @@
+from no_mercy.cards.effects import Effect
+
+
+class WildEffect(Effect):
+    def __call__(self, game, player):
+        pass
+
+class WildDrawEffect(WildEffect):
+    def __init__(self, cards: int):
+        self.cards = cards
+
+    def __call__(self, game, player):
+        pass
+
+class WildReverseDrawEffect(WildDrawEffect):
+    def __init__(self, cards: int):
+        super().__init__(cards)
+
+    def __call__(self, game, player):
+        pass
+
+class WildColorRouletteEffect(WildEffect):
+    def __call__(self, game, player):
+        pass
+
+class WildDiscardAllEffect(WildEffect):
+    def __call__(self, game, player):
+        pass
+
+class WildFinalAttackEffect(WildEffect):
+    def __call__(self, game, player):
+        pass
+
+class WildSuddenDeathEffect(WildEffect):
+    def __call__(self, game, player):
+        pass
