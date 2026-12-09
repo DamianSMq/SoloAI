@@ -10,7 +10,7 @@ class Color(Enum):
     GREEN = auto()
     BLUE = auto()
 
-class Value(Enum):
+class Rank(Enum):
     # Numbers
     N0PASS = 0
     N1 = 1
@@ -42,9 +42,9 @@ class Value(Enum):
     SUDDENDEATH = auto()
 
 class Card(ABC):
-    def __init__(self, color: Color, value: Value, effect: Effect, is_wild=False, stack_value=0, points=0):
+    def __init__(self, color: Color, rank: Rank, effect: Effect, is_wild=False, stack_value=0, points=0):
         self.color = color
-        self.value = value
+        self.rank = rank
         self.is_wild = is_wild
 
         self.effect = effect
@@ -52,7 +52,11 @@ class Card(ABC):
 
         # Only use when stacking
         self.stack_value = stack_value
-
+    
+    @property
+    def is_stackable(self):
+        return self.stack_value > 0
+    
     def play(self, game, player):
         self.effect(game, player)
 
@@ -63,6 +67,6 @@ class Card(ABC):
         else:
             s += f"{self.color.name} "
 
-        s += f"{self.value.name} "
+        s += f"{self.rank.name} "
         return s
 

@@ -8,16 +8,21 @@ class DiscardPile:
         self.pile = deque()
         self.stacking = False
         self.stack_total = 0
-
+    
+    @property
     def top_card(self) -> Card:
         return self[-1]
 
     def can_play(self, card: Card) -> bool:
+        # Stacking
         if self.stacking and self.top_card().stack_value <= card.stack_value:
             return True
-
-        elif card.is_wild or self.top_card().color == card.color or self.top_card().value == card.value:
+        
+        # Playing normal
+        elif card.is_wild or self.top_card().color == card.color or self.top_card().rank == card.rank:
             return True
+        
+        # Not playable
         return False
 
     def play(self, card: Card):
@@ -33,7 +38,10 @@ class DiscardPile:
         pass
 
     def discard(self, card: Card):
-        self.pile.append(card)
+        self.pile.appendleft(card)
+        
+    def discard_multiple(self, cards: list[Card]):
+        self.pile.extendleft(cards)
 
     def stop_stacking(self):
         self.stacking = False
