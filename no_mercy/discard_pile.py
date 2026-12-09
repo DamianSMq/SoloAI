@@ -15,11 +15,11 @@ class DiscardPile:
 
     def can_play(self, card: Card) -> bool:
         # Stacking
-        if self.stacking and self.top_card().stack_value <= card.stack_value:
+        if self.stacking and card.stack_value >= self.top_card.stack_value:
             return True
         
         # Playing normal
-        elif card.is_wild or self.top_card().color == card.color or self.top_card().rank == card.rank:
+        elif card.is_wild or self.top_card.color == card.color or self.top_card.rank == card.rank:
             return True
         
         # Not playable
@@ -34,8 +34,6 @@ class DiscardPile:
         self.stack_total += card.stack_value
         if self.stack_total > 0:
             self.stacking = True
-
-        pass
 
     def discard(self, card: Card):
         self.pile.appendleft(card)

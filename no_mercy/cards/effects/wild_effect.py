@@ -3,7 +3,7 @@ from no_mercy.cards.effects import Effect
 
 class WildEffect(Effect):
     def __call__(self, game, player):
-        pass
+        player.choose_color()
 
 class WildDrawEffect(WildEffect):
     def __init__(self, cards: int):

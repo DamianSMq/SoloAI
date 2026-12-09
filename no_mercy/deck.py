@@ -71,7 +71,7 @@ class CardDeck:
             raise IndexError("Can't draw from empty deck")
         return self.deck.popleft()
 
-    def draw_n(self, n=2) -> list[Card] | None:
+    def draw_n(self, n=2) -> list[Card]:
         if len(self.deck) < n:
             raise IndexError("Not enough cards in deck to draw")
         cards = []

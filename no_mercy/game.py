@@ -5,6 +5,8 @@ from no_mercy.deck import CardDeck, expanded_deck
 from no_mercy.discard_pile import DiscardPile
 from no_mercy.players import Player
 
+KNOCKOUT = 25
+
 class PlayDirection(Enum):
     RIGHT = 1
     LEFT = -1
@@ -38,6 +40,14 @@ class Game:
     def n_active_players(self):
         return len(self.active_players)
     
+    @property
+    def stack(self):
+        return self.discard_pile.stack_total
+    
+    @property
+    def stacking(self):
+        return self.discard_pile.stacking
+    
     def next_turn(self):
         self.turn = (self.turn + PlayDirection.value) % self.n_active_players
     
@@ -63,17 +73,26 @@ class Game:
         # Play normally
         else:
             turn = True
+            
             while turn:
                 action = player.strategy(self)
                 if isinstance(action, Card):
                     if self.discard_pile.can_play(action):
-                        player.play(action)
-                        self.discard_pile.play(action)
+                        card = player.play(action)
+                        self.discard_pile.play(card)
                         action.play(self, player)
                         turn = False
                 else:
-                    card = self.deck.draw()
-                    player.draw(card)
+                    if self.stacking:
+                        cards = self.deck.draw_n(self.stack)
+                        player.draw_n(cards)
+                        self.discard_pile.stop_stacking()
+                        turn = False
+                    else:
+                        card = self.deck.draw()
+                        player.draw(card)
+                    
+            
         
         if self.again:
             self.again = False
