@@ -44,5 +44,9 @@ class Player(ABC):
     @abstractmethod
     def choose_discard_color(self):
         pass
+    
+    @abstractmethod
+    def choose_roulette_color(self):
+        pass
         
     
