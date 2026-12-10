@@ -19,7 +19,7 @@ class Player(ABC):
     def draw_n(self, cards: list[Card]):
         self.hand.extend(cards)
         
-    def play(self, card: Card) -> Card:
+    def remove_from_hand(self, card: Card) -> Card:
         self.hand.remove(card)
         return card
         

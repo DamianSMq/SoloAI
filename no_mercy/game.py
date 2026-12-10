@@ -96,13 +96,13 @@ class Game:
                 action = player.strategy(self)
                 if isinstance(action, Card):
                     if self.can_play(action):
-                        card = player.play(action)
+                        card = player.remove_from_hand(action)
                         self.play(card)
-                        action.play(self, player)
+                        card.play(self, player)
                         turn = False
                 else:
                     if self.stacking:
-                        cards = self.deck.draw_n(self.stack)
+                        cards = self.deck.draw_n(self.stack_total)
                         player.draw_n(cards)
                         self.stop_stacking()
                         turn = False
