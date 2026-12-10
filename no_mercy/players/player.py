@@ -28,9 +28,16 @@ class Player(ABC):
             self.hand.remove(card)
         return cards
     
+    def playable_cards(self, top_card:Card, stacking=False) -> list[Card]:
+        if stacking:
+            return [card for card in self.hand if card.stack_value >= top_card.stack_value]
+        
+        return [card for card in self.hand if card.color == top_card.color or card.rank == top_card.rank]
+    
     # Returns, 0
     @abstractmethod
     def strategy(self, game) -> Card | None:
+        """Returns a selected card to play or None to draw. Doesn't eliminate the card from the players hand"""
         pass
     
     @abstractmethod

@@ -57,7 +57,7 @@ class Card(ABC):
     def is_stackable(self):
         return self.stack_value > 0
     
-    def play(self, game, player):
+    def activate(self, game, player):
         self.effect(game, player)
 
     def __str__(self):

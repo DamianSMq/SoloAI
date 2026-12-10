@@ -46,9 +46,21 @@ class Game:
     def stacking(self) -> bool:
         return self.stack_total > 0
     
-    def next_turn(self):
-        self.turn = (self.turn + PlayDirection.value) % self.n_active_players
+    @property
+    def active_player(self) -> Player:
+        return self.active_players[self.turn]
     
+    ### NORMAL RULES ###
+    def next_turn(self):
+        if self.again:
+            self.again = False
+            return
+        self.turn = (self.turn + PlayDirection.value) % self.n_active_players
+        
+    def restock(self):
+        self.deck.restock(self.discard_pile.pile)
+    
+    ### SPECIAL RULES ###
     def reverse_direction(self):
         self.turn_direction = PlayDirection(self.turn_direction.value * -1)
         
@@ -63,7 +75,7 @@ class Game:
         
     def stop_stacking(self):
         self.stack_total = 0
-    
+        
     def can_play(self, card: Card) -> bool:
         # Stacking
         if self.stacking:
@@ -72,15 +84,33 @@ class Game:
         # Playing normal
         return card.is_wild or self.discard_pile.top_card.color == card.color or self.discard_pile.top_card.rank == card.rank
     
-    def play(self, card: Card):
+    ### PLAYING ###
+    def play(self, card: Card, player: Player):
         if not self.can_play(card):
             raise ValueError("Can't play card")
+        
+        player.remove_from_hand(card)
         self.discard_pile.play(card)
+        
+        # Activate effect if possible
+        card.activate(self, player)
         
         # Stacking if possible
         self.stack_total += card.stack_value
     
-    def game_turn(self):
+    def draw_until_can_play(self, player: Player):
+        while True:
+            break
+        
+    def draw_stack(self, player: Player):
+        if len(self.discard_pile) <= self.stack_total:
+            self.restock()
+        cards = self.deck.draw_n(self.stack_total)
+        player.draw_n(cards)
+        self.stack_total = 0
+    
+    ### GAME TURN ###
+    def game_turn(self) -> bool:
         player = self.active_players[self.turn]
         
         # Skip turns
@@ -96,23 +126,18 @@ class Game:
                 action = player.strategy(self)
                 if isinstance(action, Card):
                     if self.can_play(action):
-                        card = player.remove_from_hand(action)
-                        self.play(card)
-                        card.play(self, player)
+                        self.play(action, player)
                         turn = False
                 else:
                     if self.stacking:
-                        cards = self.deck.draw_n(self.stack_total)
-                        player.draw_n(cards)
-                        self.stop_stacking()
+                        self.draw_stack(player)
                         turn = False
                     else:
                         card = self.deck.draw()
                         player.draw(card)
-                    
-            
         
-        if self.again:
-            self.again = False
-            return
+        if has_player_won(player):
+            return True
+            
         self.next_turn()
+        return False
