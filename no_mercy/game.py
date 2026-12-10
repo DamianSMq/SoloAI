@@ -76,6 +76,9 @@ class Game:
     def stop_stacking(self):
         self.stack_total = 0
         
+    def knockout(self, player: Player):
+        pass
+        
     def can_play(self, card: Card) -> bool:
         # Stacking
         if self.stacking:
@@ -138,6 +141,8 @@ class Game:
         
         if has_player_won(player):
             return True
+        elif is_player_knockout(player):
+            pass
             
         self.next_turn()
         return False
