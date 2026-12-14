@@ -5,6 +5,9 @@ from no_mercy.cards.effects import WildEffect, WildDrawEffect, WildReverseDrawEf
 class WildCard(Card):
     def __init__(self, rank: Rank, effect: WildEffect, stack_value=0):
         super().__init__(Color.RED, rank, effect, is_wild=True, stack_value=stack_value, points=50)
+        
+    def change_color(self, color: Color):
+        self.color = color
 
 class WildReverseDraw4Card(WildCard):
     def __init__(self):

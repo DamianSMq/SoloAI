@@ -6,6 +6,7 @@ from no_mercy.discard_pile import DiscardPile
 from no_mercy.players import Player
 
 KNOCKOUT = 25
+OBJECTIVE_POINTS = 1000
 
 class PlayDirection(Enum):
     RIGHT = 1
@@ -75,9 +76,23 @@ class Game:
         
     def stop_stacking(self):
         self.stack_total = 0
+    
+    def has_won(self, player) -> bool:
+        if player in self.active_players:
+            return self.n_active_players == 1 or player.n_cards == 0
+        return False
         
     def knockout(self, player: Player):
-        pass
+        """Eliminates the player from the game (active players). Also empties its hand"""
+        hand = player.clear_hand()
+        self.discard_pile.discard_multiple(hand)
+        
+        self.active_players.remove(player)
+        
+        # If the direction is right, the turn goes to the turn-1. On the other case, the turn doesnt move.
+        if self.turn_direction == PlayDirection.RIGHT:
+            self.turn = (self.turn - 1) % self.n_active_players
+        
         
     def can_play(self, card: Card) -> bool:
         # Stacking
@@ -142,7 +157,10 @@ class Game:
         if has_player_won(player):
             return True
         elif is_player_knockout(player):
-            pass
-            
+            self.knockout(player)
+        
+        if self.n_active_players == 1:
+            return True
+        
         self.next_turn()
         return False
