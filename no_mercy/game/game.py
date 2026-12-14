@@ -3,8 +3,8 @@ from enum import Enum
 from no_mercy.cards.card import Card
 from no_mercy.deck import CardDeck, expanded_deck
 from no_mercy.discard_pile import DiscardPile
-from no_mercy.game_observation import GameObservation
-from no_mercy.players import Player
+from no_mercy.game import GameObservation, PlayerGameObservation
+from no_mercy.players import Player, PlayerObservation
 
 KNOCKOUT = 25
 OBJECTIVE_POINTS = 1000
@@ -128,15 +128,27 @@ class Game:
         player.draw_n(cards)
         self.stack_total = 0
     
-    ### GAME TURN ###
-    def create_game_observation(self) -> GameObservation:
+    ### OBSERVATIONS ###
+    def get_observation(self) -> GameObservation:
         return GameObservation(
-            top_card=self.discard_pile.top_card,
-            active_players=tuple(self.active_players),
+            top_card=self.discard_pile.top_card.get_observation(),
+            active_players=tuple(player.get_unknown_observation() for player in self.active_players),
+            turn=self.turn,
             turn_direction=self.turn_direction.value,
             stack_total=self.stack_total,
-            player_hand_counts=tuple([len(n.hand) for n in self.active_players]),
         )
+    
+    def get_player_observation(self, player: Player) -> PlayerGameObservation:
+        return PlayerGameObservation(
+            current_player=player.get_observation(),
+            top_card=self.discard_pile.top_card.get_observation(),
+            active_players=tuple(player.get_unknown_observation() for player in self.active_players),
+            turn=self.turn,
+            turn_direction=self.turn_direction.value,
+            stack_total=self.stack_total,
+        )
+    
+    ### GAME TURN ###
     
     def game_turn(self) -> bool:
         player = self.active_players[self.turn]
@@ -148,7 +160,7 @@ class Game:
         # Play normally
         else:
             turn = True
-            game_observation = self.create_game_observation()
+            game_observation = self.get_observation()
             
             # Revisar esta parte
             while turn:
