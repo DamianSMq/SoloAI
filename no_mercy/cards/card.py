@@ -10,39 +10,8 @@ class Color(Enum):
     GREEN = auto()
     BLUE = auto()
 
-class Rank(Enum):
-    # Numbers
-    N0PASS = 0
-    N1 = 1
-    N2 = 2
-    N3 = 3
-    N4 = 4
-    N5 = 5
-    N6 = 6
-    N7SWAP = 7
-    N8 = 8
-    N9 = 9
-    N10AGAIN = 10
-
-    #Actions
-    REVERSE = auto()
-    SKIP = auto()
-    SKIPALL = auto()
-    DISCARDALL = auto()
-
-    DRAW2 = auto()
-    DRAW4 = auto()
-    DRAW6 = auto()
-    DRAW10 = auto()
-    REVERSEDRAW4 = auto()
-    REVERSEDRAW8 = auto()
-    COLORROULETTE = auto()
-
-    FINALATTACK = auto()
-    SUDDENDEATH = auto()
-
 class Card(ABC):
-    def __init__(self, color: Color, rank: Rank, effect: Effect, is_wild=False, stack_value=0, points=0):
+    def __init__(self, color: Color, rank: str, effect: Effect, is_wild=False, stack_value=0, points=0):
         self.color = color
         self.rank = rank
         self.is_wild = is_wild
@@ -67,6 +36,6 @@ class Card(ABC):
         else:
             s += f"{self.color.name} "
 
-        s += f"{self.rank.name} "
+        s += f"{self.rank} "
         return s
 

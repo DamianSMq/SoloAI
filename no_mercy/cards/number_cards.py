@@ -1,4 +1,4 @@
-from no_mercy.cards.card import Card, Color, Rank
+from no_mercy.cards.card import Card, Color
 from no_mercy.cards.effects import NoEffect, PassEffect, SwapEffect, AgainEffect
 
 
@@ -7,13 +7,13 @@ class NumberCard(Card):
         assert 0 <= rank <= 10
 
         effect = None
-        if Rank(rank) == Rank.N0PASS:
+        if rank == 0:
             effect = PassEffect()
-        elif Rank(rank) == Rank.N7SWAP:
+        elif rank == 7:
             effect = SwapEffect()
-        elif Rank(rank) == Rank.N10AGAIN:
+        elif rank == 10:
             effect = AgainEffect()
         else:
             effect = NoEffect()
 
-        super().__init__(color, Rank(rank), effect, points=rank)
+        super().__init__(color, f'{rank}', effect, points=rank)

@@ -8,12 +8,12 @@ from no_mercy.players import Player
 @dataclass(frozen=True)
 class GameObservation:
     top_card: Card
-    active_players: tuple[Player]
+    active_players: tuple[Player, ...]
     
     turn_direction: int
     stack_total: int
     
-    player_hand_counts: tuple[int]
+    player_hand_counts: tuple[int, ...]
     
     @property
     def stacking(self):
