@@ -1,7 +1,7 @@
 from no_mercy.players import Player
 
 
-class RandomPlayer(Player):
+class BotPlayer(Player):
     def __init__(self, name: str):
         super().__init__(name)
     

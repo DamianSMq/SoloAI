@@ -1,6 +1,8 @@
 from abc import ABC
 from enum import Enum, auto
+from functools import cache, cached_property
 
+from no_mercy.cards.card_observation import CardObservation
 from no_mercy.cards.effects.effect import Effect
 
 
@@ -28,6 +30,16 @@ class Card(ABC):
     
     def activate(self, game, player):
         self.effect(game, player)
+    
+    @cache
+    def get_observation(self) -> CardObservation:
+        return CardObservation(
+            color=self.color,
+            rank=self.rank,
+            is_wild=self.is_wild,
+            points=self.points,
+            stack_value=self.stack_value,
+        )
 
     def __str__(self):
         s = ""
@@ -38,4 +50,4 @@ class Card(ABC):
 
         s += f"{self.rank} "
         return s
-
+    

@@ -2,12 +2,13 @@ from abc import ABC, abstractmethod
 from typing import Any
 
 from no_mercy.cards.card import Card
+from no_mercy.players import PlayerObservation, UnknownPlayerObservation
 
 
 class Player(ABC):
     def __init__(self, name: str):
         self.name = name
-        self.hand = []
+        self.hand:list[Card] = []
         self.points = 0
     
     @property
@@ -48,6 +49,20 @@ class Player(ABC):
         hand = self.hand[:]
         self.hand.clear()
         return hand
+    
+    def get_observation(self) -> PlayerObservation:
+        return PlayerObservation(
+            name=self.name,
+            hand=tuple(card.get_observation() for card in self.hand),
+            points=self.points
+        )
+    
+    def get_unknown_observation(self) -> UnknownPlayerObservation:
+        return UnknownPlayerObservation(
+            name=self.name,
+            n_cards=self.n_cards,
+            points=self.points
+        )
     
     # Returns, 0
     @abstractmethod

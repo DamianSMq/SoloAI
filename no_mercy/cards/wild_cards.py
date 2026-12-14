@@ -1,3 +1,6 @@
+from typing import override
+
+from no_mercy.cards import CardObservation
 from no_mercy.cards.card import Card, Color
 from no_mercy.cards.effects import WildEffect, WildDrawEffect, WildReverseDrawEffect, WildDiscardAllEffect, WildFinalAttackEffect, WildColorRouletteEffect, WildSuddenDeathEffect
 
@@ -8,6 +11,16 @@ class WildCard(Card):
         
     def change_color(self, color: Color):
         self.color = color
+    
+    @override
+    def get_observation(self) -> CardObservation:
+        return CardObservation(
+            color=self.color,
+            rank=self.rank,
+            is_wild=self.is_wild,
+            points=self.points,
+            stack_value=self.stack_value,
+        )
 
 class WildReverseDraw4Card(WildCard):
     def __init__(self):
