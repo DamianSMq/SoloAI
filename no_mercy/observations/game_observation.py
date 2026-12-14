@@ -1,8 +1,8 @@
 from dataclasses import dataclass
 from functools import cached_property
 
-from no_mercy.cards import CardObservation
-from no_mercy.players import UnknownPlayerObservation, PlayerObservation
+from no_mercy.observations.card_observation import CardObservation
+from no_mercy.observations.player_observation import UnknownPlayerObservation, PlayerObservation
 
 
 @dataclass(frozen=True)

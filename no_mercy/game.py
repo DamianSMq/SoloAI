@@ -3,8 +3,8 @@ from enum import Enum
 from no_mercy.cards.card import Card
 from no_mercy.deck import CardDeck, expanded_deck
 from no_mercy.discard_pile import DiscardPile
-from no_mercy.game import GameObservation, PlayerGameObservation
-from no_mercy.players import Player, PlayerObservation
+from no_mercy.observations import GameObservation, PlayerGameObservation
+from no_mercy.players import Player
 
 KNOCKOUT = 25
 OBJECTIVE_POINTS = 1000
@@ -149,7 +149,6 @@ class Game:
         )
     
     ### GAME TURN ###
-    
     def game_turn(self) -> bool:
         player = self.active_players[self.turn]
         
@@ -160,7 +159,7 @@ class Game:
         # Play normally
         else:
             turn = True
-            game_observation = self.get_observation()
+            game_observation = self.get_player_observation(player)
             
             # Revisar esta parte
             while turn:

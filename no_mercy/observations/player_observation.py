@@ -1,6 +1,6 @@
 from dataclasses import dataclass, field
 
-from no_mercy.cards import CardObservation
+from no_mercy.observations.card_observation import CardObservation
 
 
 @dataclass(frozen=True)

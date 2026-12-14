@@ -1,7 +1,7 @@
 import random
 from collections import deque
 
-from no_mercy.cards.card import Card, Color
+from no_mercy.cards import Card, Color
 from no_mercy.cards import *
 
 def standard_deck(deck):

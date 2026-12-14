@@ -1,16 +1,9 @@
 from abc import ABC
-from enum import Enum, auto
-from functools import cache, cached_property
+from functools import cache
 
-from no_mercy.cards.card_observation import CardObservation
+from no_mercy.cards.enums import Color
+from no_mercy.observations import CardObservation
 from no_mercy.cards.effects.effect import Effect
-
-
-class Color(Enum):
-    RED = auto()
-    YELLOW = auto()
-    GREEN = auto()
-    BLUE = auto()
 
 class Card(ABC):
     def __init__(self, color: Color, rank: str, effect: Effect, is_wild=False, stack_value=0, points=0):

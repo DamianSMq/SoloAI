@@ -2,7 +2,7 @@ from abc import ABC, abstractmethod
 from typing import Any
 
 from no_mercy.cards.card import Card
-from no_mercy.players import PlayerObservation, UnknownPlayerObservation
+from no_mercy.observations import PlayerObservation, UnknownPlayerObservation
 
 
 class Player(ABC):
