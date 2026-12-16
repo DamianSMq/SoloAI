@@ -7,16 +7,16 @@ class BotPlayer(Player):
         super().__init__(name)
     
     def strategy(self, game):
-        pass
+        return None
     
     def choose_swap_player(self, players: list[Player]) -> Player:
-        pass
+        return players[0]
     
     def choose_roulette_color(self) -> Color:
-        pass
+        return Color.RED
     
     def choose_discard_color(self) -> Color:
-        pass
+        return Color.RED
     
     def choose_color(self) -> Color:
-        pass
+        return Color.RED

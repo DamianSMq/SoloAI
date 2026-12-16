@@ -1,3 +1,4 @@
+import random
 from enum import Enum
 from turtledemo.lindenmayer import draw
 
@@ -59,7 +60,7 @@ class Game:
         if self.again:
             self.again = False
             return
-        self.turn = (self.turn + PlayDirection.value) % self.n_active_players
+        self.turn = (self.turn + self.turn_direction.value) % self.n_active_players
         
     def restock(self):
         self.deck.restock(self.discard_pile.pile)
@@ -78,7 +79,7 @@ class Game:
         self.again = True
     
     def draw_stack(self) -> list[Card]:
-        if len(self.discard_pile) <= self.stack_total:
+        if len(self.deck) <= self.stack_total:
             self.restock()
         cards = self.deck.draw_n(self.stack_total)
         self.stack_total = 0
@@ -90,7 +91,7 @@ class Game:
     def draw_until_color(self, color: Color) -> list[Card]:
         cards = []
         while True:
-            if len(self.discard_pile) <= 2:
+            if len(self.deck) <= 2:
                 self.restock()
             card = self.deck.draw()
             cards.append(card)
@@ -118,6 +119,8 @@ class Game:
     ### PLAYING ###
     def start_game(self):
         self.deck.shuffle()
+        
+        self.turn = random.randint(0, self.n_active_players - 1)
         
         for i in range(7):
             for player in self.active_players:
@@ -157,7 +160,7 @@ class Game:
     def draw_until_playable(self) -> list[Card]:
         cards = []
         while True:
-            if len(self.discard_pile) <= 2:
+            if len(self.deck) <= 2:
                 self.restock()
             card = self.deck.draw()
             cards.append(card)
@@ -187,7 +190,7 @@ class Game:
         )
     
     ### GAME TURN ###
-    def game_turn(self) -> bool:
+    def play_turn(self) -> bool:
         player = self.active_players[self.turn]
         
         # Skip turns
@@ -221,7 +224,7 @@ class Game:
                     player.add_n_to_hand(cards)
                 else:
                     cards = self.draw_until_playable()
-                    card = cards.pop()
+                    card = cards[-1]
                     player.add_n_to_hand(cards)
                     self.play(card, player)
         

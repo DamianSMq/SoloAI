@@ -22,7 +22,7 @@ class DiscardAllEffect(Effect):
         
         cards = []
         for card in player.hand:
-            if not cards.is_wild and card.color == color:
+            if not card.is_wild and card.color == color:
                 cards.append(card)
         
         player.discard(cards)
