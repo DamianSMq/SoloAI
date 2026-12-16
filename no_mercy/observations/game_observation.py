@@ -25,3 +25,14 @@ class GameObservation:
 @dataclass(frozen=True)
 class PlayerGameObservation(GameObservation):
     current_player: PlayerObservation
+    
+    @cached_property
+    def playable_cards(self) -> list[CardObservation]:
+        """Returns all cards in hand that are playable"""
+        if self.stacking:
+            return [card for card in self.current_player.hand if card.stack_value >= self.top_card.stack_value]
+        
+        return [
+            card for card in self.current_player.hand
+                if card.is_wild or card.color == self.top_card.color or card.rank == self.top_card.rank
+        ]

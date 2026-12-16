@@ -1,6 +1,7 @@
 from enum import Enum
+from turtledemo.lindenmayer import draw
 
-from no_mercy.cards import Color, Card
+from no_mercy.cards import Color, Card, NumberCard
 from no_mercy.deck import CardDeck, expanded_deck
 from no_mercy.discard_pile import DiscardPile
 from no_mercy.observations import GameObservation, PlayerGameObservation
@@ -22,8 +23,8 @@ def is_player_knockout(player: Player) -> bool:
 
 
 class Game:
-    def __init__(self, players: list[Player], deck_type=expanded_deck):
-        self.deck = CardDeck(deck_type=deck_type)
+    def __init__(self, players: list[Player], deck:CardDeck):
+        self.deck = deck
         self.discard_pile = DiscardPile()
         
         assert len(players) > 1
@@ -75,9 +76,13 @@ class Game:
         
     def play_again(self):
         self.again = True
-        
-    def stop_stacking(self):
+    
+    def draw_stack(self) -> list[Card]:
+        if len(self.discard_pile) <= self.stack_total:
+            self.restock()
+        cards = self.deck.draw_n(self.stack_total)
         self.stack_total = 0
+        return cards
         
     def activate_roulette(self):
         self.color_roulette = True
@@ -85,6 +90,8 @@ class Game:
     def draw_until_color(self, color: Color) -> list[Card]:
         cards = []
         while True:
+            if len(self.discard_pile) <= 2:
+                self.restock()
             card = self.deck.draw()
             cards.append(card)
             if not card.is_wild and card.color == color:
@@ -96,18 +103,33 @@ class Game:
             return self.n_active_players == 1 or player.n_cards == 0
         return False
         
-    def knockout(self, player: Player):
-        """Eliminates the player from the game (active players). Also empties its hand"""
+    def knockout_current_player(self):
+        """Eliminates the current player from the game (active players). Also empties its hand"""
+        player = self.active_players[self.turn]
         hand = player.clear_hand()
         self.discard_pile.discard_multiple(hand)
         
-        self.active_players.remove(player)
+        self.active_players.pop(self.turn)
         
         # If the direction is right, the turn goes to the turn-1. On the other case, the turn doesnt move.
         if self.turn_direction == PlayDirection.RIGHT:
             self.turn = (self.turn - 1) % self.n_active_players
     
     ### PLAYING ###
+    def start_game(self):
+        self.deck.shuffle()
+        
+        for i in range(7):
+            for player in self.active_players:
+                card = self.deck.draw()
+                player.add_to_hand(card)
+        
+        while True:
+            card = self.deck.draw()
+            if isinstance(card, NumberCard):
+                self.discard_pile.play(card)
+                break
+    
     def can_play(self, card: Card) -> bool:
         # Stacking
         if self.stacking:
@@ -115,6 +137,9 @@ class Game:
         
         # Playing normal
         return card.is_wild or self.discard_pile.top_card.color == card.color or self.discard_pile.top_card.rank == card.rank
+    
+    def playable_cards(self, player: Player) -> list[Card]:
+        return [card for card in player.hand if self.can_play(card)]
     
     def play(self, card: Card, player: Player):
         if not self.can_play(card):
@@ -129,22 +154,17 @@ class Game:
         # Stacking if possible
         self.stack_total += card.stack_value
     
-    def draw_until_can_play(self) -> list[Card]:
+    def draw_until_playable(self) -> list[Card]:
         cards = []
         while True:
+            if len(self.discard_pile) <= 2:
+                self.restock()
             card = self.deck.draw()
             cards.append(card)
             if self.can_play(card):
                 break
         return cards
         
-        
-    def draw_stack(self, player: Player):
-        if len(self.discard_pile) <= self.stack_total:
-            self.restock()
-        cards = self.deck.draw_n(self.stack_total)
-        player.add_n_to_hand(cards)
-        self.stack_total = 0
     
     ### OBSERVATIONS ###
     def get_observation(self) -> GameObservation:
@@ -180,32 +200,36 @@ class Game:
             cards = self.draw_until_color(color)
             player.add_n_to_hand(cards)
             self.color_roulette = False
-            
+        
         # Play normally
         else:
-            turn = True
-            game_observation = self.get_player_observation(player)
-            
-            # Revisar esta parte
-            while turn:
-                action = player.strategy(game_observation)
+            draw = False
+            while True:
+                action = player.strategy(self)
                 if isinstance(action, Card):
                     if self.can_play(action):
                         self.play(action, player)
-                        turn = False
+                        break
+                elif action is None:
+                    draw = True
+                    break
+                
+            # Choosing to draw
+            if draw:
+                if self.stacking:
+                    cards = self.draw_stack()
+                    player.add_n_to_hand(cards)
                 else:
-                    if self.stacking:
-                        self.draw_stack(player)
-                        turn = False
-                    else:
-                        card = self.deck.draw()
-                        player.add_to_hand(card)
+                    cards = self.draw_until_playable()
+                    card = cards.pop()
+                    player.add_n_to_hand(cards)
+                    self.play(card, player)
         
         # Winning and loosing conditions
         if has_player_won(player):
             return True
         elif is_player_knockout(player):
-            self.knockout(player)
+            self.knockout_current_player()
         
         if self.n_active_players == 1:
             return True

@@ -1,0 +1,1 @@
+from no_mercy.game import Game

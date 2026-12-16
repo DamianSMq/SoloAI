@@ -1,8 +1,9 @@
 from abc import ABC, abstractmethod
 from typing import Any
 
+from no_mercy.cards import Color
 from no_mercy.cards.card import Card
-from no_mercy.observations import PlayerObservation, UnknownPlayerObservation
+from no_mercy.observations import PlayerObservation, UnknownPlayerObservation, GameObservation, PlayerGameObservation
 
 
 class Player(ABC):
@@ -37,13 +38,6 @@ class Player(ABC):
             self.hand.remove(card)
         return cards
     
-    def playable_cards(self, top_card:Card, stacking=False) -> list[Card]:
-        """Returns all cards in hand that are playable"""
-        if stacking:
-            return [card for card in self.hand if card.stack_value >= top_card.stack_value]
-        
-        return [card for card in self.hand if card.color == top_card.color or card.rank == top_card.rank]
-    
     def clear_hand(self) -> list[Card]:
         """Removes all cards from the hand and returns them"""
         hand = self.hand[:]
@@ -64,7 +58,6 @@ class Player(ABC):
             points=self.points
         )
     
-    # Returns, 0
     @abstractmethod
     def strategy(self, game) -> Card | None:
         """Returns a selected card to play or None to draw. Doesn't eliminate the card from the players hand"""
@@ -75,15 +68,15 @@ class Player(ABC):
         pass
     
     @abstractmethod
-    def choose_color(self):
+    def choose_color(self) -> Color:
         pass
     
     @abstractmethod
-    def choose_discard_color(self):
+    def choose_discard_color(self) -> Color:
         pass
     
     @abstractmethod
-    def choose_roulette_color(self):
+    def choose_roulette_color(self) -> Color:
         pass
         
     
