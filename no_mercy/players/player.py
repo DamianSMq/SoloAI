@@ -18,11 +18,11 @@ class Player(ABC):
     def add_points(self, points: int):
         self.points += points
         
-    def draw(self, card: Card):
+    def add_to_hand(self, card: Card):
         """Adds a card to hand"""
         self.hand.append(card)
         
-    def draw_n(self, cards: list[Card]):
+    def add_n_to_hand(self, cards: list[Card]):
         """Adds cards to the hand"""
         self.hand.extend(cards)
         

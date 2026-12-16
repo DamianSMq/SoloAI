@@ -1,6 +1,6 @@
 from enum import Enum
 
-from no_mercy.cards.card import Card
+from no_mercy.cards import Color, Card
 from no_mercy.deck import CardDeck, expanded_deck
 from no_mercy.discard_pile import DiscardPile
 from no_mercy.observations import GameObservation, PlayerGameObservation
@@ -35,6 +35,7 @@ class Game:
         self.again = False
         
         self.stack_total = 0
+        self.color_roulette = False
     
     @property
     def n_players(self) -> int:
@@ -77,6 +78,18 @@ class Game:
         
     def stop_stacking(self):
         self.stack_total = 0
+        
+    def activate_roulette(self):
+        self.color_roulette = True
+    
+    def draw_until_color(self, color: Color) -> list[Card]:
+        cards = []
+        while True:
+            card = self.deck.draw()
+            cards.append(card)
+            if not card.is_wild and card.color == color:
+                break
+        return cards
     
     def has_won(self, player) -> bool:
         if player in self.active_players:
@@ -93,8 +106,8 @@ class Game:
         # If the direction is right, the turn goes to the turn-1. On the other case, the turn doesnt move.
         if self.turn_direction == PlayDirection.RIGHT:
             self.turn = (self.turn - 1) % self.n_active_players
-        
-        
+    
+    ### PLAYING ###
     def can_play(self, card: Card) -> bool:
         # Stacking
         if self.stacking:
@@ -103,7 +116,6 @@ class Game:
         # Playing normal
         return card.is_wild or self.discard_pile.top_card.color == card.color or self.discard_pile.top_card.rank == card.rank
     
-    ### PLAYING ###
     def play(self, card: Card, player: Player):
         if not self.can_play(card):
             raise ValueError("Can't play card")
@@ -117,15 +129,21 @@ class Game:
         # Stacking if possible
         self.stack_total += card.stack_value
     
-    def draw_until_can_play(self, player: Player):
+    def draw_until_can_play(self) -> list[Card]:
+        cards = []
         while True:
-            break
+            card = self.deck.draw()
+            cards.append(card)
+            if self.can_play(card):
+                break
+        return cards
+        
         
     def draw_stack(self, player: Player):
         if len(self.discard_pile) <= self.stack_total:
             self.restock()
         cards = self.deck.draw_n(self.stack_total)
-        player.draw_n(cards)
+        player.add_n_to_hand(cards)
         self.stack_total = 0
     
     ### OBSERVATIONS ###
@@ -155,6 +173,13 @@ class Game:
         # Skip turns
         if self.skips > 0:
             self.skips -= 1
+        
+        # Color roulette
+        elif self.color_roulette:
+            color = player.choose_roulette_color()
+            cards = self.draw_until_color(color)
+            player.add_n_to_hand(cards)
+            self.color_roulette = False
             
         # Play normally
         else:
@@ -174,8 +199,9 @@ class Game:
                         turn = False
                     else:
                         card = self.deck.draw()
-                        player.draw(card)
+                        player.add_to_hand(card)
         
+        # Winning and loosing conditions
         if has_player_won(player):
             return True
         elif is_player_knockout(player):
@@ -184,5 +210,6 @@ class Game:
         if self.n_active_players == 1:
             return True
         
+        # Next turn
         self.next_turn()
         return False
