@@ -20,7 +20,7 @@ def has_player_won(player: Player) -> bool:
     return player.n_cards == 0
 
 def is_player_knockout(player: Player) -> bool:
-    return player.n_cards >= 25
+    return player.n_cards >= KNOCKOUT
 
 
 class Game:
@@ -79,6 +79,7 @@ class Game:
         self.again = True
     
     def draw_stack(self) -> list[Card]:
+        """Draws the number of cards from the stack and returns them. Resets the stack to 0"""
         if len(self.deck) <= self.stack_total:
             self.restock()
         cards = self.deck.draw_n(self.stack_total)
@@ -89,6 +90,7 @@ class Game:
         self.color_roulette = True
     
     def draw_until_color(self, color: Color) -> list[Card]:
+        """Draws cards from the deck until the selected color (wild cards don't count). Returns a list of cards"""
         cards = []
         while True:
             if len(self.deck) <= 2:
@@ -114,7 +116,8 @@ class Game:
         
         # If the direction is right, the turn goes to the turn-1. On the other case, the turn doesnt move.
         if self.turn_direction == PlayDirection.RIGHT:
-            self.turn = (self.turn - 1) % self.n_active_players
+            self.turn -= 1
+        self.turn %= self.n_active_players
     
     ### PLAYING ###
     def start_game(self):
@@ -129,8 +132,8 @@ class Game:
         
         while True:
             card = self.deck.draw()
+            self.discard_pile.play(card)
             if isinstance(card, NumberCard):
-                self.discard_pile.play(card)
                 break
     
     def can_play(self, card: Card) -> bool:
@@ -157,16 +160,18 @@ class Game:
         # Stacking if possible
         self.stack_total += card.stack_value
     
-    def draw_until_playable(self) -> list[Card]:
-        cards = []
+    def draw_until_playable(self, player):
+        """The selected player will draw cards until can play or is knocked out"""
         while True:
             if len(self.deck) <= 2:
                 self.restock()
             card = self.deck.draw()
-            cards.append(card)
-            if self.can_play(card):
+            player.add_to_hand(card)
+            if is_player_knockout(player):
                 break
-        return cards
+            if self.can_play(card):
+                self.play(card, player)
+                break
         
     
     ### OBSERVATIONS ###
@@ -223,10 +228,8 @@ class Game:
                     cards = self.draw_stack()
                     player.add_n_to_hand(cards)
                 else:
-                    cards = self.draw_until_playable()
-                    card = cards[-1]
-                    player.add_n_to_hand(cards)
-                    self.play(card, player)
+                    self.draw_until_playable(player)
+                    
         
         # Winning and loosing conditions
         if has_player_won(player):
