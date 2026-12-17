@@ -30,12 +30,22 @@ class WildColorRouletteEffect(WildEffect):
 
 class WildDiscardAllEffect(WildEffect):
     def __call__(self, game, player):
+        color = player.choose_discard_color()
+        
+        cards = []
+        for card in player.hand:
+            if not card.is_wild and card.color == color:
+                cards.append(card)
+        
+        player.discard(cards)
+        game.discard_pile.discard_multiple(cards)
         super().__call__(game, player)
-
-class WildFinalAttackEffect(WildEffect):
-    def __call__(self, game, player):
-        super().__call__(game, player)
-
+        
 class WildSuddenDeathEffect(WildEffect):
+    def __call__(self, game, player):
+        game.sudden_death()
+        super().__call__(game, player)
+        
+class WildFinalAttackEffect(WildEffect):
     def __call__(self, game, player):
         super().__call__(game, player)

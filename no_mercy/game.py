@@ -39,6 +39,7 @@ class Game:
         
         self.stack_total = 0
         self.color_roulette = False
+        self.final_attack = False
         
         self.game_over = False
     
@@ -67,6 +68,11 @@ class Game:
         
     def restock(self):
         self.deck.restock(self.discard_pile.pile)
+        
+    def has_won(self, player) -> bool:
+        if player in self.active_players:
+            return self.n_active_players == 1 or player.n_cards == 0
+        return False
     
     ### SPECIAL RULES ###
     def reverse_direction(self):
@@ -104,10 +110,17 @@ class Game:
                 break
         return cards
     
-    def has_won(self, player) -> bool:
-        if player in self.active_players:
-            return self.n_active_players == 1 or player.n_cards == 0
-        return False
+    def sudden_death(self):
+        for player in self.active_players:
+            cards_to_draw = (KNOCKOUT - 1) - player.n_cards
+            if len(self.deck) <= cards_to_draw:
+                self.restock()
+            cards = self.deck.draw_n(cards_to_draw)
+            player.add_n_to_hand(cards)
+            
+        
+    def activate_final_attack(self, player: Player):
+        self.final_attack = True
         
     def knockout_current_player(self):
         """Eliminates the current player from the game (active players). Also empties its hand"""
