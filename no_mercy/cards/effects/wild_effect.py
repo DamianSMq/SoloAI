@@ -48,4 +48,5 @@ class WildSuddenDeathEffect(WildEffect):
         
 class WildFinalAttackEffect(WildEffect):
     def __call__(self, game, player):
+        game.activate_final_attack(player)
         super().__call__(game, player)

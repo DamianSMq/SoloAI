@@ -24,6 +24,14 @@ def is_player_knockout(player: Player) -> bool:
     return player.n_cards >= KNOCKOUT
 
 
+def calculate_points_on_hand(player) -> int:
+    points = 0
+    for card in player.hand:
+        points += card.points
+        
+    return points
+
+
 class Game:
     def __init__(self, players: list[Player], deck:CardDeck):
         self.deck = deck
@@ -40,6 +48,8 @@ class Game:
         self.stack_total = 0
         self.color_roulette = False
         self.final_attack = False
+        self.attack_power = 0
+        self.attacking_player:Player = None
         
         self.game_over = False
     
@@ -117,11 +127,42 @@ class Game:
                 self.restock()
             cards = self.deck.draw_n(cards_to_draw)
             player.add_n_to_hand(cards)
-            
         
     def activate_final_attack(self, player: Player):
         self.final_attack = True
+        self.attacking_player = player
         
+        for card in player.hand:
+            if isinstance(card, NumberCard):
+                continue
+            self.attack_power += 1
+            
+    def resolve_final_attack(self, target_player: Player):
+        if self.attack_power < 7:
+            self.draw(target_player, self.attack_power)
+        else:
+            self.draw(target_player, KNOCKOUT)
+            
+            for player in self.active_players:
+                if player is target_player or player is self.attacking_player:
+                    continue
+                self.draw(player, KNOCKOUT)
+                if is_player_knockout(player):
+                    self.knockout(player)
+                
+        
+        self.attack_power = 0
+    
+    def knockout(self, player: Player):
+        if player is self.active_player:
+            self.knockout_current_player()
+            return
+        
+        active_player = self.active_player
+        
+        self.active_players.remove(player)
+        self.turn = self.active_players.index(active_player)
+      
     def knockout_current_player(self):
         """Eliminates the current player from the game (active players). Also empties its hand"""
         player = self.active_players[self.turn]
@@ -176,10 +217,17 @@ class Game:
         # Stacking if possible
         self.stack_total += card.stack_value
     
+    def draw(self, player: Player, n=1):
+        """Adds n cards from the deck to the player's hand"""
+        if len(self.deck) <= n:
+            self.restock()
+        cards = self.deck.draw_n(n)
+        player.add_n_to_hand(cards)
+    
     def draw_until_playable(self, player):
         """The selected player will draw cards until can play or is knocked out"""
         while True:
-            if len(self.deck) <= 2:
+            if len(self.deck) <= 1:
                 self.restock()
             card = self.deck.draw()
             player.add_to_hand(card)
@@ -188,7 +236,6 @@ class Game:
             if self.can_play(card):
                 self.play(card, player)
                 break
-        
     
     ### OBSERVATIONS ###
     def get_observation(self) -> GameObservation:
@@ -228,6 +275,10 @@ class Game:
             player.add_n_to_hand(cards)
             self.color_roulette = False
         
+        # Final attack
+        elif self.final_attack:
+            self.resolve_final_attack(player)
+            
         # Play normally
         else:
             draw = False
@@ -266,13 +317,6 @@ class Game:
         return False
     
     ### POINTS ###
-    def calculate_points_on_hand(self, player) -> int:
-        points = 0
-        for card in player.hand:
-            points += card.points
-            
-        return points
-    
     def calculate_game_points(self):
         if not self.game_over:
             return
@@ -283,7 +327,7 @@ class Game:
         for player in self.active_players:
             if player is winner:
                 continue
-            points = self.calculate_points_on_hand(player)
+            points = calculate_points_on_hand(player)
             player.add_points(points)
             winner_points += points
             
