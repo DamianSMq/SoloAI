@@ -9,6 +9,7 @@ from no_mercy.observations import GameObservation, PlayerGameObservation
 from no_mercy.players import Player
 
 KNOCKOUT = 25
+KNOCKOUT_POINTS = 250
 OBJECTIVE_POINTS = 1000
 
 class PlayDirection(Enum):
@@ -38,6 +39,8 @@ class Game:
         
         self.stack_total = 0
         self.color_roulette = False
+        
+        self.game_over = False
     
     @property
     def n_players(self) -> int:
@@ -196,7 +199,10 @@ class Game:
     
     ### GAME TURN ###
     def play_turn(self) -> bool:
-        player = self.active_players[self.turn]
+        if self.game_over:
+            return True
+        
+        player = self.active_player
         
         # Skip turns
         if self.skips > 0:
@@ -233,13 +239,41 @@ class Game:
         
         # Winning and loosing conditions
         if has_player_won(player):
+            self.game_over = True
             return True
         elif is_player_knockout(player):
             self.knockout_current_player()
         
         if self.n_active_players == 1:
+            self.game_over = True
             return True
         
         # Next turn
         self.next_turn()
         return False
+    
+    ### POINTS ###
+    def calculate_points_on_hand(self, player) -> int:
+        points = 0
+        for card in player.hand:
+            points += card.points
+            
+        return points
+    
+    def calculate_game_points(self):
+        if not self.game_over:
+            return
+        
+        winner_points = 0
+        winner = self.active_player
+        
+        for player in self.active_players:
+            if player is winner:
+                continue
+            points = self.calculate_points_on_hand(player)
+            player.add_points(points)
+            winner_points += points
+            
+        winner_points += (self.n_players -self.n_active_players) * KNOCKOUT_POINTS
+        winner.add_points(winner_points)
+        
