@@ -5,13 +5,7 @@ from no_mercy.cards.effects import Effect
 # 0s card
 class PassEffect(Effect):
     def __call__(self, game, player):
-        players = game.active_players
-        
-        hands = deque(p.hand for p in players)
-        hands.rotate(game.turn_direction.value)
-        
-        for p, hand in zip(players, hands):
-            p.hand = hand
+        game.pass_hands()
 
 # 7s card
 class SwapEffect(Effect):

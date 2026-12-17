@@ -1,4 +1,5 @@
 import random
+from collections import deque
 from enum import Enum
 from turtledemo.lindenmayer import draw
 
@@ -23,7 +24,9 @@ def has_player_won(player: Player) -> bool:
 def is_player_knockout(player: Player) -> bool:
     return player.n_cards >= KNOCKOUT
 
-
+def swap_hands(player1: Player, player2: Player):
+    player1.hand, player2.hand = player2.hand, player1.hand
+    
 def calculate_points_on_hand(player) -> int:
     points = 0
     for card in player.hand:
@@ -85,6 +88,15 @@ class Game:
         return False
     
     ### SPECIAL RULES ###
+    def pass_hands(self):
+        players = self.active_players
+        
+        hands = deque(p.hand for p in players)
+        hands.rotate(self.turn_direction.value)
+        
+        for p, hand in zip(players, hands):
+            p.hand = hand
+    
     def reverse_direction(self):
         self.turn_direction = PlayDirection(self.turn_direction.value * -1)
         
@@ -150,16 +162,21 @@ class Game:
                 if is_player_knockout(player):
                     self.knockout(player)
                 
-        
         self.attack_power = 0
+        self.attacking_player = None
+        self.final_attack = False
     
     def knockout(self, player: Player):
+        """Eliminates a player from the game. Also empties it's hand to the discard pile"""
         if player is self.active_player:
             self.knockout_current_player()
             return
         
-        active_player = self.active_player
+        hand = player.clear_hand()
+        self.discard_pile.discard_multiple(hand)
         
+        # Reasigning turn index
+        active_player = self.active_player
         self.active_players.remove(player)
         self.turn = self.active_players.index(active_player)
       
