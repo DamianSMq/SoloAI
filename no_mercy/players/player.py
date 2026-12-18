@@ -1,4 +1,5 @@
 from abc import ABC, abstractmethod
+from itertools import count
 from typing import Any
 
 from no_mercy.cards import Color
@@ -7,7 +8,10 @@ from no_mercy.observations import PlayerObservation, UnknownPlayerObservation, G
 
 
 class Player(ABC):
+    _id_counter = count(1)
     def __init__(self, name: str):
+        self.id = next(Player._id_counter)
+        
         self.name = name
         self.hand:list[Card] = []
         self.points = 0
@@ -46,6 +50,7 @@ class Player(ABC):
     
     def get_observation(self) -> PlayerObservation:
         return PlayerObservation(
+            id=self.id,
             name=self.name,
             hand=tuple(card.get_observation() for card in self.hand),
             points=self.points
@@ -53,6 +58,7 @@ class Player(ABC):
     
     def get_unknown_observation(self) -> UnknownPlayerObservation:
         return UnknownPlayerObservation(
+            id=self.id,
             name=self.name,
             n_cards=self.n_cards,
             points=self.points

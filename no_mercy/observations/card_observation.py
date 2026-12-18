@@ -5,6 +5,7 @@ from no_mercy.cards.enums import Color
 
 @dataclass(frozen=True)
 class CardObservation:
+    id : int
     color: Color
     rank: str
     points: int

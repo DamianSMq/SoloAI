@@ -15,6 +15,10 @@ class GameObservation:
     stack_total: int
     
     @property
+    def n_active_players(self) -> int:
+        return len(self.active_players)
+    
+    @property
     def stacking(self):
         return self.stack_total > 0
     

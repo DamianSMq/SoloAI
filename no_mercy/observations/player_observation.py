@@ -5,6 +5,7 @@ from no_mercy.observations.card_observation import CardObservation
 
 @dataclass(frozen=True)
 class PlayerObservation:
+    id: int
     name: str
     hand: tuple[CardObservation, ...]
     points: int = field(default=0)
@@ -15,6 +16,7 @@ class PlayerObservation:
 
 @dataclass(frozen=True)
 class UnknownPlayerObservation:
+    id: int
     name: str
     n_cards: int
     points: int = field(default=0)
