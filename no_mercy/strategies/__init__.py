@@ -1,0 +1,1 @@
+from no_mercy.strategies.strategy import Strategy

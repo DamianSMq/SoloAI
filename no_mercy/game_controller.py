@@ -13,13 +13,13 @@ class GameController:
         
         self.game = Game(players, deck)
     
-    def play(self):
+    def play(self, view=False):
         self.game.start()
         
         i = 0
         while True:
             i += 1
-            s = self.play_turn()
+            s = self.play_turn(view)
             
             if s:
                 break
