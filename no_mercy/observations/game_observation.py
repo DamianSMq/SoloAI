@@ -8,11 +8,16 @@ from no_mercy.observations.player_observation import UnknownPlayerObservation, P
 @dataclass(frozen=True)
 class GameObservation:
     top_card: CardObservation
+    players: tuple[UnknownPlayerObservation, ...]
     active_players: tuple[UnknownPlayerObservation, ...]
     
     turn: int
     turn_direction: int
     stack_total: int
+    
+    @property
+    def n_players(self) -> int:
+        return len(self.active_players)
     
     @property
     def n_active_players(self) -> int:
