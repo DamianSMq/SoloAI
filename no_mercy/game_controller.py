@@ -1,3 +1,4 @@
+from no_mercy.console_view import ConsoleView
 from no_mercy.model.cards import Card
 from no_mercy.model.game import Game, has_player_won, is_player_knockout
 from no_mercy.model.deck import standard_deck, CardDeck
@@ -12,9 +13,13 @@ class GameController:
         deck = CardDeck(deck_constructor)
         
         self.game = Game(players, deck)
+        self.view = ConsoleView()
     
     def play(self, view=False):
         self.game.start()
+        
+        if view:
+            self.view.start_game()
         
         i = 0
         while True:
@@ -23,6 +28,9 @@ class GameController:
             
             if s:
                 break
+        
+        if view:
+            self.view.game_over()
         
         self.game.calculate_game_points()
     

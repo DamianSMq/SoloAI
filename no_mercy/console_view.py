@@ -1,4 +1,10 @@
 class ConsoleView:
+    def start_game(self):
+        print("=== GAME START ===")
+        
+    def game_over(self):
+        print("=== GAME OVER ===")
+    
     def display_game(self, observation):
         pass
 

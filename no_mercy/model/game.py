@@ -257,6 +257,7 @@ class Game:
     def get_observation(self) -> GameObservation:
         return GameObservation(
             top_card=self.discard_pile.top_card.get_observation(),
+            players=tuple(player.get_unknown_observation() for player in self.players),
             active_players=tuple(player.get_unknown_observation() for player in self.active_players),
             turn=self.turn,
             turn_direction=self.turn_direction.value,
@@ -267,6 +268,7 @@ class Game:
         return PlayerGameObservation(
             current_player=player.get_observation(),
             top_card=self.discard_pile.top_card.get_observation(),
+            players=tuple(player.get_unknown_observation() for player in self.players),
             active_players=tuple(player.get_unknown_observation() for player in self.active_players),
             turn=self.turn,
             turn_direction=self.turn_direction.value,
