@@ -1,6 +1,6 @@
 from no_mercy.cards.card import Card
 from no_mercy.cards.enums import Color
-from no_mercy.cards.effects import Effect, ReverseEffect, SkipEffect, SkipAllEffect, DrawEffect, DiscardAllEffect
+from no_mercy.effects import Effect, ReverseEffect, SkipEffect, SkipAllEffect, DrawEffect, DiscardAllEffect
 
 
 class ActionCard(Card):

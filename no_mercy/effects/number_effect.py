@@ -1,6 +1,4 @@
-from collections import deque
-
-from no_mercy.cards.effects import Effect
+from no_mercy.effects import Effect
 
 # 0s card
 class PassEffect(Effect):

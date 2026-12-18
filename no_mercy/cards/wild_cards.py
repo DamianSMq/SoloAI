@@ -3,7 +3,7 @@ from typing import override
 from no_mercy.observations.card_observation import CardObservation
 from no_mercy.cards.card import Card
 from no_mercy.cards.enums import Color
-from no_mercy.cards.effects import WildEffect, WildDrawEffect, WildReverseDrawEffect, WildDiscardAllEffect, WildFinalAttackEffect, WildColorRouletteEffect, WildSuddenDeathEffect
+from no_mercy.effects import WildEffect, WildDrawEffect, WildReverseDrawEffect, WildDiscardAllEffect, WildFinalAttackEffect, WildColorRouletteEffect, WildSuddenDeathEffect
 
 
 class WildCard(Card):

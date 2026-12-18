@@ -1,11 +1,10 @@
 import random
 from collections import deque
 from enum import Enum
-from turtledemo.lindenmayer import draw
 
 from no_mercy.cards import Color, Card, NumberCard
-from no_mercy.deck import CardDeck, expanded_deck
-from no_mercy.discard_pile import DiscardPile
+from no_mercy.game.deck import CardDeck
+from no_mercy.game.discard_pile import DiscardPile
 from no_mercy.observations import GameObservation, PlayerGameObservation
 from no_mercy.players import Player
 

@@ -4,7 +4,7 @@ from itertools import count
 
 from no_mercy.cards.enums import Color
 from no_mercy.observations import CardObservation
-from no_mercy.cards.effects.effect import Effect
+from no_mercy.effects import Effect
 
 class Card(ABC):
     _id_counter = count(1)

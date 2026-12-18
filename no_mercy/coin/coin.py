@@ -1,5 +1,8 @@
 from enum import Enum
 
+from no_mercy.effects import Effect
+
+
 class Side(Enum):
     MERCY = 1
     NOMERCY = 2
@@ -7,3 +10,4 @@ class Side(Enum):
 class Coin:
     def __init__(self, side: Side):
         self.side = side
+        self.effect: Effect = None

@@ -1,3 +1,4 @@
+from no_mercy.cards import Color
 from no_mercy.players import Player
 
 
@@ -9,4 +10,13 @@ class HumanPlayer(Player):
         pass
     
     def choose_swap_player(self, players: list[Player]) -> Player:
+        pass
+    
+    def choose_color(self) -> Color:
+        pass
+    
+    def choose_discard_color(self) -> Color:
+        pass
+    
+    def choose_roulette_color(self) -> Color:
         pass
