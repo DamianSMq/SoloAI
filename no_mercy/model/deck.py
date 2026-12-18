@@ -1,8 +1,8 @@
 import random
 from collections import deque
 
-from no_mercy.cards import Card, Color
-from no_mercy.cards import *
+from no_mercy.model.cards import Color
+from no_mercy.model.cards import *
 
 def standard_deck(deck):
     deck.clear()

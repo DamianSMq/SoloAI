@@ -1,10 +1,9 @@
 from abc import ABC, abstractmethod
 from itertools import count
-from typing import Any
 
-from no_mercy.cards import Color
-from no_mercy.cards.card import Card
-from no_mercy.observations import PlayerObservation, UnknownPlayerObservation, GameObservation, PlayerGameObservation
+from no_mercy.model.cards import Color
+from no_mercy.model.cards.card import Card
+from no_mercy.observations import PlayerObservation, UnknownPlayerObservation
 
 
 class Player(ABC):

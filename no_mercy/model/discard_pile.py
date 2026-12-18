@@ -1,6 +1,6 @@
 from collections import deque
 
-from no_mercy.cards.card import Card
+from no_mercy.model.cards.card import Card
 
 
 class DiscardPile:

@@ -1,6 +1,6 @@
 from dataclasses import dataclass, field
 
-from no_mercy.cards.enums import Color
+from no_mercy.model.cards.enums import Color
 
 
 @dataclass(frozen=True)

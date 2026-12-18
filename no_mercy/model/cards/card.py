@@ -2,9 +2,9 @@ from abc import ABC
 from functools import cache
 from itertools import count
 
-from no_mercy.cards.enums import Color
+from no_mercy.model.cards.enums import Color
 from no_mercy.observations import CardObservation
-from no_mercy.effects import Effect
+from no_mercy.model.effects import Effect
 
 class Card(ABC):
     _id_counter = count(1)

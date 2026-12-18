@@ -1,6 +1,6 @@
-from no_mercy.cards.card import Card
-from no_mercy.cards.enums import Color
-from no_mercy.effects import NoEffect, PassEffect, SwapEffect, AgainEffect
+from no_mercy.model.cards.card import Card
+from no_mercy.model.cards.enums import Color
+from no_mercy.model.effects import NoEffect, PassEffect, SwapEffect, AgainEffect
 
 
 class NumberCard(Card):

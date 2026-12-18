@@ -1,1 +1,2 @@
-from no_mercy.game import Game
+from no_mercy.game_controller import GameController
+from no_mercy.game_view import GameView

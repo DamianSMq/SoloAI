@@ -1,7 +1,7 @@
 from abc import ABC, abstractmethod
 
-from no_mercy.cards import Color
-from no_mercy.observations import PlayerGameObservation, GameObservation
+from no_mercy.model.cards import Color
+from no_mercy.observations import PlayerGameObservation
 
 
 class Strategy(ABC):

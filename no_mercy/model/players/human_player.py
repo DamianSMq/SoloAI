@@ -1,5 +1,5 @@
-from no_mercy.cards import Color
-from no_mercy.players import Player
+from no_mercy.model.cards import Color
+from no_mercy.model.players import Player
 
 
 class HumanPlayer(Player):

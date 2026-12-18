@@ -1,4 +1,4 @@
-from no_mercy.effects import Effect
+from no_mercy.model.effects import Effect
 
 
 class ReverseEffect(Effect):
