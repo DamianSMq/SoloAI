@@ -3,7 +3,7 @@ from no_mercy.model.effects import Effect
 
 class WildEffect(Effect):
     def __call__(self, game, player):
-        player.choose_color()
+        player.choose_color(game.get_player_observation(player))
 
 class WildDrawEffect(WildEffect):
     def __init__(self, cards: int):
@@ -30,7 +30,7 @@ class WildColorRouletteEffect(WildEffect):
 
 class WildDiscardAllEffect(WildEffect):
     def __call__(self, game, player):
-        color = player.choose_discard_color()
+        color = player.choose_discard_color(game.get_player_observation(player))
         
         cards = []
         for card in player.hand:

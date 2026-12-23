@@ -3,6 +3,7 @@ from no_mercy.model.cards import Card
 from no_mercy.model.game import Game, has_player_won, is_player_knockout
 from no_mercy.model.deck import standard_deck, CardDeck
 from no_mercy.model.players import BotPlayer
+from no_mercy.observations import CardObservation
 
 
 class GameController:
@@ -47,7 +48,7 @@ class GameController:
         
         # Color roulette
         elif self.game.color_roulette:
-            color = player.choose_roulette_color()
+            color = player.choose_roulette_color(self.game.get_player_observation(player))
             cards = self.game.draw_until_color(color)
             player.add_n_to_hand(cards)
             self.game.color_roulette = False
@@ -60,10 +61,12 @@ class GameController:
         else:
             draw = False
             while True:
-                action = player.strategy(self.game)
-                if isinstance(action, Card):
-                    if self.game.can_play(action):
-                        self.game.play(action, player)
+                game_obs = self.game.get_player_observation(player)
+                action = player.strategy(game_obs)
+                if isinstance(action, CardObservation):
+                    card = next((card for card in player.hand if card.id == action.id), None)
+                    if self.game.can_play(card):
+                        self.game.play(card, player)
                         break
                 elif action is None:
                     draw = True

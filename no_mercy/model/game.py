@@ -5,7 +5,7 @@ from enum import Enum
 from no_mercy.model.cards import Color, Card, NumberCard
 from no_mercy.model.deck import CardDeck
 from no_mercy.model.discard_pile import DiscardPile
-from no_mercy.observations import GameObservation, PlayerGameObservation
+from no_mercy.observations import GameObservation, PlayerGameObservation, CardObservation
 from no_mercy.model.players import Player
 
 KNOCKOUT = 25
@@ -266,7 +266,7 @@ class Game:
     
     def get_player_observation(self, player: Player) -> PlayerGameObservation:
         return PlayerGameObservation(
-            current_player=player.get_observation(),
+            player=player.get_observation(),
             top_card=self.discard_pile.top_card.get_observation(),
             players=tuple(player.get_unknown_observation() for player in self.players),
             active_players=tuple(player.get_unknown_observation() for player in self.active_players),
@@ -288,7 +288,7 @@ class Game:
         
         # Color roulette
         elif self.color_roulette:
-            color = player.choose_roulette_color()
+            color = player.choose_roulette_color(self.get_player_observation(player))
             cards = self.draw_until_color(color)
             player.add_n_to_hand(cards)
             self.color_roulette = False
@@ -301,10 +301,12 @@ class Game:
         else:
             draw = False
             while True:
-                action = player.strategy(self)
-                if isinstance(action, Card):
-                    if self.can_play(action):
-                        self.play(action, player)
+                game_obs = self.get_player_observation(player)
+                action = player.strategy(game_obs)
+                if isinstance(action, CardObservation):
+                    card = next((card for card in player.hand if card.id == action.id), None)
+                    if self.can_play(card):
+                        self.play(card, player)
                         break
                 elif action is None:
                     draw = True

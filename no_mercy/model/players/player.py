@@ -3,7 +3,7 @@ from itertools import count
 
 from no_mercy.model.cards import Color
 from no_mercy.model.cards.card import Card
-from no_mercy.observations import PlayerObservation, UnknownPlayerObservation
+from no_mercy.observations import PlayerObservation, UnknownPlayerObservation, CardObservation, PlayerGameObservation
 
 
 class Player(ABC):
@@ -62,26 +62,28 @@ class Player(ABC):
             n_cards=self.n_cards,
             points=self.points
         )
-    
+
+    # --- PLAYER PLAYING ---
     @abstractmethod
-    def strategy(self, game) -> Card | None:
+    def strategy(self, game: PlayerGameObservation) -> CardObservation | None:
         """Returns a selected card to play or None to draw. Doesn't eliminate the card from the players hand"""
         pass
     
     @abstractmethod
-    def choose_swap_player(self, players: list[Player]) -> Player:
+    def choose_swap_player(self, game: PlayerGameObservation) -> UnknownPlayerObservation:
+        """Returns the player to swap hands to play or None to draw. Doesn't eliminate the card from the players hand"""
         pass
     
     @abstractmethod
-    def choose_color(self) -> Color:
+    def choose_color(self, game: PlayerGameObservation) -> Color:
         pass
     
     @abstractmethod
-    def choose_discard_color(self) -> Color:
+    def choose_discard_color(self, game: PlayerGameObservation) -> Color:
         pass
     
     @abstractmethod
-    def choose_roulette_color(self) -> Color:
+    def choose_roulette_color(self, game: PlayerGameObservation) -> Color:
         pass
         
     

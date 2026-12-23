@@ -16,6 +16,7 @@ class WildCard(Card):
     @override
     def get_observation(self) -> CardObservation:
         return CardObservation(
+            id=self.id,
             color=self.color,
             rank=self.rank,
             is_wild=self.is_wild,

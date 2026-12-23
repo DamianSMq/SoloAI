@@ -14,7 +14,19 @@ class GameObservation:
     turn: int
     turn_direction: int
     stack_total: int
-    
+
+    @property
+    def current_player(self) -> UnknownPlayerObservation:
+        return self.players[self.turn]
+
+    @property
+    def next_player(self) -> UnknownPlayerObservation:
+        return self.players[(self.turn + self.turn_direction) % self.n_players]
+
+    @property
+    def next_reverse_player(self) -> UnknownPlayerObservation:
+        return self.players[(self.turn + self.turn_direction * -1) % self.n_players]
+
     @property
     def n_players(self) -> int:
         return len(self.active_players)
@@ -33,15 +45,20 @@ class GameObservation:
     
 @dataclass(frozen=True)
 class PlayerGameObservation(GameObservation):
-    current_player: PlayerObservation
+    player: PlayerObservation
     
     @cached_property
     def playable_cards(self) -> list[CardObservation]:
         """Returns all cards in hand that are playable"""
         if self.stacking:
-            return [card for card in self.current_player.hand if card.stack_value >= self.top_card.stack_value]
+            return [card for card in self.player.hand if card.stack_value >= self.top_card.stack_value]
         
         return [
-            card for card in self.current_player.hand
+            card for card in self.player.hand
                 if card.is_wild or card.color == self.top_card.color or card.rank == self.top_card.rank
         ]
+
+    @cached_property
+    def rivals(self) -> list[UnknownPlayerObservation]:
+        """Returns all rivals from the player"""
+        return [player for player in self.active_players if player.id != self.player.id]
